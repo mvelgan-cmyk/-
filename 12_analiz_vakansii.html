@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Аналіз вакансій 💼</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Bagel+Fat+One&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Fredoka', sans-serif;
+    background: #e8e4ff;
+    background-image:
+      radial-gradient(circle at 90% 90%, rgba(167, 139, 250, 0.3) 0%, transparent 35%),
+      radial-gradient(circle at 10% 10%, rgba(255, 230, 100, 0.3) 0%, transparent 30%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #2d1f5a;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 18px; }
+  h1 {
+    font-family: 'Bagel Fat One', sans-serif;
+    font-size: clamp(28px, 5vw, 44px);
+    color: #4a2a8a;
+    letter-spacing: 1.5px;
+    text-shadow: 3px 3px 0 #ffe066;
+    line-height: 1.05;
+  }
+  .subtitle {
+    font-size: clamp(14px, 1.9vw, 17px);
+    color: #4a3070;
+    margin-top: 8px;
+    line-height: 1.5;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .task-strip {
+    background: #a78bfa;
+    color: white;
+    padding: 16px 20px;
+    border-radius: 18px;
+    margin: 18px 0;
+    box-shadow: 0 5px 0 #7c5fd3;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .task-strip .icon { font-size: 36px; flex-shrink: 0; }
+  .task-strip ol {
+    flex: 1;
+    margin: 0;
+    padding-left: 22px;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .task-strip li { margin: 4px 0; }
+  .task-strip b { color: #ffe066; }
+
+  .name-row {
+    background: white;
+    padding: 14px 22px;
+    border-radius: 18px;
+    margin-bottom: 22px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    box-shadow: 0 4px 0 #c4b8e5;
+  }
+  .name-row label { font-weight: 600; font-size: 17px; }
+  .name-row input {
+    flex: 1;
+    min-width: 200px;
+    border: 3px solid #d4c8f0;
+    border-radius: 12px;
+    padding: 9px 14px;
+    font-size: 16px;
+    font-family: inherit;
+    background: #faf7ff;
+  }
+  .name-row input:focus { outline: none; border-color: #4a2a8a; }
+
+  .vacancy {
+    background: white;
+    border-radius: 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 7px 0 #c4b8e5;
+    overflow: hidden;
+  }
+  .v-header {
+    padding: 14px 22px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .v1 .v-header { background: linear-gradient(135deg, #6c5ce7, #4a2a8a); }
+  .v2 .v-header { background: linear-gradient(135deg, #e84393, #b8205f); }
+  .v3 .v-header { background: linear-gradient(135deg, #ff6b35, #c44a1a); }
+  .v-num {
+    background: rgba(255,255,255,0.25);
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-family: 'Bagel Fat One', sans-serif;
+    font-size: 22px;
+  }
+  .v-title { font-size: 18px; font-weight: 700; }
+
+  .v-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  .v-desc {
+    background: #fffdf0;
+    padding: 20px 22px;
+    border-right: 3px dashed #e8d090;
+  }
+  .v-desc h3 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #b8431f;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+  .v-desc ul {
+    list-style: none;
+    padding: 0;
+  }
+  .v-desc li {
+    padding: 6px 0 6px 22px;
+    position: relative;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: #4a3010;
+    border-bottom: 1px dashed rgba(184, 67, 31, 0.15);
+  }
+  .v-desc li:last-child { border-bottom: none; }
+  .v-desc li::before {
+    content: '📌';
+    position: absolute;
+    left: 0;
+    top: 6px;
+    font-size: 12px;
+  }
+  .v-analysis {
+    padding: 20px 22px;
+    background: white;
+  }
+  .v-analysis h3 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #4a2a8a;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+  .v-analysis textarea {
+    width: 100%;
+    min-height: 130px;
+    border: 3px solid #d4c8f0;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 15px;
+    font-family: inherit;
+    background: #faf7ff;
+    resize: vertical;
+    line-height: 1.5;
+    color: #2d1f5a;
+  }
+  .v-analysis textarea:focus { outline: none; border-color: #4a2a8a; background: white; }
+  .v-analysis .hint {
+    margin-top: 8px;
+    font-size: 12.5px;
+    color: #7c6098;
+    font-style: italic;
+  }
+
+  .red-flags {
+    background: #fff3cd;
+    border-left: 5px solid #ffa500;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 22px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #5a4010;
+  }
+  .red-flags b { color: #b84500; }
+  .red-flags details summary {
+    font-weight: 700;
+    cursor: pointer;
+    color: #b84500;
+    padding: 4px 0;
+  }
+  .red-flags ul { margin-top: 8px; padding-left: 22px; }
+  .red-flags li { margin: 4px 0; }
+
+  .actions {
+    margin-top: 20px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  button.action-btn {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 14px 24px;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+    color: white;
+  }
+  .btn-save { background: #2d8a3e; box-shadow: 0 5px 0 #1c5a28; }
+  .btn-print { background: #4a6cf7; box-shadow: 0 5px 0 #2a47c0; }
+  .btn-clear { background: #8a3422; box-shadow: 0 5px 0 #5a2010; }
+  .action-btn:hover { transform: translateY(-2px); }
+  .action-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.3); }
+
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(120%);
+    background: #1f3a23;
+    color: white;
+    padding: 14px 24px;
+    border-radius: 14px;
+    font-weight: 600;
+    transition: transform 0.3s;
+    z-index: 999;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 760px) {
+    .v-body { grid-template-columns: 1fr; }
+    .v-desc { border-right: none; border-bottom: 3px dashed #e8d090; }
+  }
+  @media print {
+    body { background: white; padding: 8mm; }
+    .actions { display: none; }
+    .vacancy { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact;}
+    .v-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    textarea { border: 1px solid #888; background: white; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>💼 АНАЛІЗ ВАКАНСІЙ 🔍</h1>
+    <div class="subtitle">Тренуй критичне мислення! Прочитай 3 описи вакансій і знайди, що з ними не так.</div>
+  </header>
+
+  <div class="task-strip">
+    <span class="icon">📝</span>
+    <ol>
+      <li>На картках нижче ти бачиш <b>описи 3 вакансій</b>.</li>
+      <li>Твоє завдання — визначити, <b>що з кожною не так</b>, і чому не варто там працювати.</li>
+      <li>Напиши свої думки у полі поряд із вакансією.</li>
+    </ol>
+  </div>
+
+  <div class="name-row">
+    <label for="name">✏️ Твоє ім'я:</label>
+    <input type="text" id="name" placeholder="Напиши тут своє ім'я та клас">
+  </div>
+
+  <div class="red-flags">
+    <details>
+      <summary>💡 Підказка: на що звернути увагу (натисни, щоб відкрити)</summary>
+      <ul>
+        <li>Чи <b>чітко описана робота</b>, чи все звучить розмито?</li>
+        <li>Чи <b>вказана зарплата</b>, чи її обіцяють «обговорити»?</li>
+        <li>Чи реалістична зарплата для роботи без досвіду?</li>
+        <li>Чи нормальні умови — графік, місце, обов'язки?</li>
+        <li>Чи нема «червоних прапорців»: затримка виплат, ненормований графік, «всьому навчимо»?</li>
+      </ul>
+    </details>
+  </div>
+
+  <div class="vacancy v1">
+    <div class="v-header">
+      <div class="v-num">1</div>
+      <div class="v-title">Помічник керівника</div>
+    </div>
+    <div class="v-body">
+      <div class="v-desc">
+        <h3>Опис</h3>
+        <ul>
+          <li>Шукаємо відповідального, енергійного помічника керівника</li>
+          <li>Робота цікава, динамічна. Потрібно виконувати різноманітні завдання</li>
+          <li>Графік гнучкий. Робота з документами, поїздки, комунікація</li>
+          <li>Зарплата: обговорюється на співбесіді</li>
+        </ul>
+      </div>
+      <div class="v-analysis">
+        <h3>🤔 Що тут не так?</h3>
+        <textarea id="a1" placeholder="Що тебе насторожує в цій вакансії? Чому не варто погоджуватись?"></textarea>
+        <div class="hint">💭 Подумай про «різноманітні завдання» і «поїздки»</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="vacancy v2">
+    <div class="v-header">
+      <div class="v-num">2</div>
+      <div class="v-title">Маркетолог (з дому)</div>
+    </div>
+    <div class="v-body">
+      <div class="v-desc">
+        <h3>Опис</h3>
+        <ul>
+          <li>Компанії потрібен маркетолог</li>
+          <li>Досвід не обов'язковий — ми всьому навчимо</li>
+          <li>Обов'язки: допомога в рекламних кампаніях, робота з соцмережами, звіти</li>
+          <li>Працювати з дому</li>
+          <li>Зарплата — від 35 000 грн</li>
+        </ul>
+      </div>
+      <div class="v-analysis">
+        <h3>🤔 Що тут не так?</h3>
+        <textarea id="a2" placeholder="Що тебе насторожує? Чи буває така робота?"></textarea>
+        <div class="hint">💭 Подумай: чи реально без досвіду отримати 35 000 грн з дому?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="vacancy v3">
+    <div class="v-header">
+      <div class="v-num">3</div>
+      <div class="v-title">Контент-менеджер</div>
+    </div>
+    <div class="v-body">
+      <div class="v-desc">
+        <h3>Опис</h3>
+        <ul>
+          <li>Шукаємо креативного контент-менеджера</li>
+          <li>Треба писати пости, оновлювати сайт, писати пропозиції блогерам</li>
+          <li>Компанія молода, але перспективна</li>
+          <li>Можлива затримка зарплати перші місяці</li>
+          <li>Оплата — 15 000 грн</li>
+          <li>Графік: ненормований</li>
+        </ul>
+      </div>
+      <div class="v-analysis">
+        <h3>🤔 Що тут не так?</h3>
+        <textarea id="a3" placeholder="Що тебе насторожує? Які 'червоні прапорці' ти бачиш?"></textarea>
+        <div class="hint">💭 «Затримка зарплати» і «ненормований графік» — це нормально?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="action-btn btn-save" onclick="downloadWork()">💾 Завантажити мою роботу</button>
+    <button class="action-btn btn-print" onclick="window.print()">🖨️ Друкувати / Зберегти PDF</button>
+    <button class="action-btn btn-clear" onclick="clearAll()">🗑️ Очистити все</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const STORAGE_KEY = 'analiz_vakansii_v1';
+  const fields = ['name', 'a1', 'a2', 'a3'];
+
+  function load() {
+    try {
+      const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      fields.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && data[id]) el.value = data[id];
+      });
+    } catch(e) {}
+  }
+  function save() {
+    const data = {};
+    fields.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) data[id] = el.value;
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+  function downloadWork() {
+    const get = id => document.getElementById(id).value.trim() || '(порожньо)';
+    const name = document.getElementById('name').value.trim() || 'Без імені';
+    const date = new Date().toLocaleDateString('uk-UA');
+    const text = `АНАЛІЗ ВАКАНСІЙ — КРИТИЧНЕ МИСЛЕННЯ
+========================================
+Учень/учениця: ${name}
+Дата: ${date}
+
+--- ВАКАНСІЯ 1: ПОМІЧНИК КЕРІВНИКА ---
+Аналіз: ${get('a1')}
+
+--- ВАКАНСІЯ 2: МАРКЕТОЛОГ (З ДОМУ) ---
+Аналіз: ${get('a2')}
+
+--- ВАКАНСІЯ 3: КОНТЕНТ-МЕНЕДЖЕР ---
+Аналіз: ${get('a3')}
+`;
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const safeName = name.replace(/[^а-яА-Яa-zA-Z0-9_\-\s]/g, '').replace(/\s+/g, '_') || 'робота';
+    link.href = url;
+    link.download = `Аналіз_вакансій_${safeName}.txt`;
+    link.click();
+    URL.revokeObjectURL(url);
+    showToast('✅ Робота завантажена!');
+  }
+  function clearAll() {
+    if (!confirm('Точно очистити всі поля?')) return;
+    fields.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    localStorage.removeItem(STORAGE_KEY);
+    showToast('Все очищено');
+  }
+  fields.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', save);
+  });
+  load();
+</script>
+</body>
+</html>
